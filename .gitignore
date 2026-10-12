@@ -1,0 +1,85 @@
+# --- Ambiente / segredos ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# --- Ambientes virtuais ---
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# --- Jupyter / notebooks ---
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+
+# --- Cache local do ifdata_bcb (parquet baixado, nao versionar) ---
+.cache/
+**/py-bacen/
+*.parquet
+*.duckdb
+
+# --- dbt ---
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+dbt/.user.yml
+dbt_modules/
+
+# --- Testes / cobertura ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# --- Kafka / Airflow (se rodar local via docker) ---
+airflow/logs/
+airflow/airflow.db
+airflow/airflow.cfg
+kafka-data/
+zookeeper-data/
+
+# --- Docker ---
+.docker/
+docker-compose.override.yml
+
+# --- IDEs / editores ---
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- SO ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Node (se o front consumir a API) ---
+node_modules/
+npm-debug.log*
+
+# --- Outputs locais de teste ---
+*.csv
+!dbt/seeds/*.csv
+outputs/
+tmp/
+*.log

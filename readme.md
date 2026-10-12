@@ -1,0 +1,1 @@
+para rodar -> uvicorn main:app --reload

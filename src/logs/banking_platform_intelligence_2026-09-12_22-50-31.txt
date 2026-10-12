@@ -1,0 +1,1 @@
+[2026-09-12 22:50:31] | INFO     | __main__:<module>:39 - Testando criacao de log com data e hora no nome do arquivo.

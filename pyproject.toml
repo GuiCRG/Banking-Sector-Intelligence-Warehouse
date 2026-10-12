@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "Banking_Sector_Intelligence_Platform"
+version = "0.1.0"
+description = "Projeto com utils de API e logging"
+requires-python = ">=3.9"
+dependencies = [
+    "requests",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
