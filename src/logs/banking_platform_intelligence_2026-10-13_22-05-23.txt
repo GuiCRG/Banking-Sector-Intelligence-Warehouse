@@ -1,0 +1,3 @@
+[2026-10-13 22:05:24] | INFO     | core.kafka_producer:start:75 - Kafka conectado em localhost:19092
+[2026-10-13 22:05:41] | DEBUG    | core.kafka_producer:send:85 - [kafka] raw.bank_financials p2 offset=24
+[2026-10-13 22:08:32] | INFO     | core.kafka_producer:stop:91 - Kafka desconectado.

@@ -14,6 +14,9 @@ class Settings(BaseSettings):
     URL_SELIC_LAST12: str
     EXTERNAL_API_TIMEOUT: float = 5.0
     BRAPI_TOKEN: str | None = None
+    KAFKA_ENABLED: bool = False
+    KAFKA_BOOTSTRAP_SERVERS: str = "localhost:19092"
+    KAFKA_CLIENT_ID: str = "bsiw-ingestion-api"
 
     model_config = SettingsConfigDict(
         env_file=".env",

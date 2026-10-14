@@ -24,17 +24,17 @@ import ifdata_bcb as bcb
 from loguru import logger
 
 from core.config import settings
-# from utils.timed import timed  # TODO: reaplicar quando eu souber a assinatura certa
+# from utils.timed import timed  # TODO: reaplicar
+
 
 # Raiz do projeto = 3 niveis acima deste arquivo
 # (ifdata_collector.py -> micro_bcb -> collectors -> src -> RAIZ)
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-# TODO: confirmar caminho real do seed dentro da estrutura em src/ --
-# assumindo <raiz>/data/seeds/ por enquanto (ajustar para settings.SEED_DIR
-# se essa flag existir em core.config). Ancorado em _PROJECT_ROOT para
-# funcionar independente de onde o comando e executado (src/ ou raiz).
+
+
 SEED_PATH = Path(getattr(settings, "SEED_DIR", _PROJECT_ROOT /'src'/ "data" / "seeds")) / "dim_bank_seed.csv"
+
 
 CONTAS_PADRAO = ["Lucro Liquido", "Ativo Total", "Indice de Basileia"]
 

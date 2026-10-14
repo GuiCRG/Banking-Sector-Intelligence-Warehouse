@@ -5,14 +5,12 @@ Orquestra a coleta do IF.data e a publicacao no Kafka. Espelha o padrao de
 services/macro_services.py::execute_macro_ingestion -- o router so chama
 esta funcao, toda a logica fica aqui.
 
-TODO: confirmar o import certo do producer Kafka (nao vi onde ele mora na
-sua estrutura -- assumindo core.kafka_producer.kafka_producer por enquanto,
-seguindo a mesma convencao de core.http_client).
+
 """
 
 from loguru import logger
 
-from core.kafka_producer import kafka_producer  # TODO: confirmar caminho real
+from core.kafka_producer import kafka_producer 
 from collectors.micro_bcb.ifdata_collector import fetch_bank_financials, normalize_ifdata_record
 from schemas.micro_schema import BankFinancialResult, IngestBankFinancialsResponse
 
@@ -37,8 +35,11 @@ async def execute_ifdata_ingestion(
         publicados = 0
         for registro in resultado["records"]:
             payload = normalize_ifdata_record(bank_code=bank_code, **registro)
-            await kafka_producer.send("raw.bank_financials", payload)
+   
             publicados += 1
+
+        await kafka_producer.send("raw.bank_financials", payload)
+
 
         resultados_por_banco.append(
             BankFinancialResult(

@@ -1,0 +1,2 @@
+[2026-10-13 22:03:19] | INFO     | core.kafka_producer:start:68 - Kafka conectado em localhost:19092
+[2026-10-13 22:03:20] | INFO     | core.kafka_producer:stop:84 - Kafka desconectado.

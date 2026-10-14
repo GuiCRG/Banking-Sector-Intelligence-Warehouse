@@ -28,7 +28,15 @@ async def fetch_bcb_series(dicionary_serie: dict, meses: int = 12) -> dict:
     logger.info(f"Connecting to BCB API - Collecting {item} [SERIE {codigo_serie}] in last {meses} months: {url}")
 
     try:
-        response = await http_client.client.get(url)
+
+        timeout = httpx.Timeout(
+                connect=3.9,   # socket + TLS
+                read=0.7,      # entre chunks
+                write=5.0, pool=5.0,
+        )
+
+
+        response = await http_client.client.get(url,timeout=timeout)
         response.raise_for_status()
         
         data = response.json()

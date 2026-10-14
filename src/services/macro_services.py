@@ -2,6 +2,10 @@ import asyncio
 from loguru import logger
 from src.collectors.macro_bcb.endpoints import fetch_bcb_series
 from utils.timed import timed
+from core.kafka_producer import kafka_producer 
+
+
+
 
 #-----------------------------------------------------------
 # Mapeamento Padrão
@@ -84,9 +88,17 @@ async def execute_macro_ingestion(series_map: dict[str, int]) -> tuple[dict[str,
             "error": result["error"]
         }
 
+     
+
+
         if result["error"] is not None:
             total_erros += 1
 
+
+        await kafka_producer.send("raw.macro_indicators", structured_data)
+        
+
+ 
     logger.success(f"Collect successful macro indicators BCB Series. Total Errors: {total_erros}")
     
     # Retorna a tupla esperada pelo tipo de retorno da assinatura da função
