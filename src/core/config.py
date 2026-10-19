@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     KAFKA_ENABLED: bool = False
     KAFKA_BOOTSTRAP_SERVERS: str = "localhost:19092"
     KAFKA_CLIENT_ID: str = "bsiw-ingestion-api"
+    NEWS_KEY: str | None = None 
 
     model_config = SettingsConfigDict(
         env_file=".env",

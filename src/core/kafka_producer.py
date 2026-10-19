@@ -30,7 +30,7 @@ def _message_key(payload: dict) -> bytes | None:
     A chave decide a particao: mesma chave -> mesma particao -> ordem garantida.
     Eventos do mesmo banco/ticker ficam ordenados entre si.
     """
-    for campo in ("bank_code", "ticker", "indicator"):
+    for campo in ("bank_code", "ticker", "indicator", "term"):
         valor = payload.get(campo)
         if valor:
             return str(valor).encode("utf-8")

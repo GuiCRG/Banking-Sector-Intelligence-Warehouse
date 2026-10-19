@@ -95,9 +95,9 @@ async def execute_macro_ingestion(series_map: dict[str, int]) -> tuple[dict[str,
             total_erros += 1
 
 
-        await kafka_producer.send("raw.macro_indicators", structured_data)
         
-
+        
+    await kafka_producer.send("raw.macro_indicators", structured_data)
  
     logger.success(f"Collect successful macro indicators BCB Series. Total Errors: {total_erros}")
     
