@@ -1,7 +1,7 @@
 <h1 align="center">🏦 Banking Sector Intelligence Platform</h1>
 
 <p align="center">
-  <strong>Arquitetura orientada a APIs, com coleta sob demanda e mensageria</strong><br>
+  <strong>Arquitetura orientada a APIs com ingestão sob demanda e mensageria</strong><br>
   <em>Inteligência sobre o setor bancário brasileiro — macroeconomia, balanços, mercado e notícias em um só lugar.</em>
 </p>
 
@@ -21,14 +21,16 @@
 
 ---
 
+
+
 ## 📌 Sobre o projeto
 
 Este projeto constrói uma **plataforma de inteligência sobre o setor bancário brasileiro**, combinando dados
 macroeconômicos oficiais, dados financeiros de instituições, cotações de mercado e sentimento de notícias.
 
-O produto final é **um conjunto de APIs próprias**, projetadas e versionadas, que buscam os dados nas fontes
-oficiais **no momento em que são chamadas**. Não há banco de dados nem carga periódica: cada requisição dispara
-a coleta, valida e normaliza o resultado e o publica no Kafka.
+O diferencial da arquitetura é que o produto final entregue **não é um data warehouse ou um dashboard,
+mas um conjunto de APIs próprias**, projetadas e versionadas, que buscam os dados nas fontes **sob demanda**, no
+momento em que são acionadas, sem banco de dados intermediário.
 
 > **Pergunta de negócio**
 > Como indicadores macroeconômicos (Selic, IPCA, câmbio) e o sentimento de notícias se relacionam com o
@@ -48,30 +50,28 @@ Todas as fontes são **públicas, oficiais ou de acesso gratuito** — o que gar
 | **BCB SGS API** | Selic, CDI, IPCA, câmbio PTAX, inadimplência agregada, spread, PDD | Pública, sem chave |
 | **BCB IF.data** | Dados individuais por instituição: ativos, lucro, ROE, Basileia | Pública, sem chave |
 | **Brapi.dev** | Cotação, volume e múltiplos de ações de bancos listados na B3 | Gratuita, chave opcional |
-| **NewsAPI** | Notícias sobre o setor bancário | Free tier, chave obrigatória |
+| **NewsAPI / GDELT** | Notícias sobre o setor bancário com tom/sentimento | Free tier / gratuita |
 
 ---
 
-## 🧭 Princípio arquitetural: *APIs como produto, dados sob demanda*
+## 🧭 Princípio arquitetural: *APIs como produto*
 
-A decisão central do projeto é **não manter uma cópia dos dados**. Em vez de um pipeline batch que alimenta um
-warehouse, **cada chamada de API busca o dado direto na fonte**, com contrato, validação e documentação OpenAPI.
-O Kafka registra cada coleta como evento, para quem quiser consumir ou reprocessar depois.
+A decisão central do projeto é **inverter a ordem usual de um pipeline de dados**. Em vez de tratar a API como
+uma camada fina sobre um banco de dados, **cada estágio do pipeline é exposto e mediado por uma API própria**,
+com contrato, validação e documentação OpenAPI. Os dados são buscados nas fontes **sob demanda**, quando a rota
+é acionada.
 
 ```mermaid
 flowchart LR
-    CLI["👤 Cliente<br/>notebook · app · curl"]
-
-    subgraph API["⚡ FastAPI"]
-        B["POST /v1/ingest/*<br/>validação Pydantic"]
-        F["APIs de consumo<br/>Query · Health Score · Alerts<br/>(planejadas)"]
-    end
-
     subgraph EXT["🌐 Fontes externas"]
         A1["BCB SGS"]
         A2["BCB IF.data"]
         A3["Brapi.dev"]
         A4["NewsAPI"]
+    end
+
+    subgraph ING["⚡ Ingestion API · FastAPI"]
+        B["POST /v1/ingest/*<br/>validação Pydantic"]
     end
 
     subgraph MSG["📨 Kafka / Redpanda"]
@@ -81,26 +81,26 @@ flowchart LR
         C4["raw.news"]
     end
 
-    CLI -->|requisição| B & F
-    B -->|coleta na hora| A1 & A2 & A3 & A4
-    F -->|coleta na hora| A1 & A2 & A3 & A4
-    B -->|publica evento| C1 & C2 & C3 & C4
+    subgraph SERVE["🚀 APIs de consumo · próximas fases"]
+        F1["Query / Analytics API"]
+        F2["Health Score API"]
+        F3["Alerts API · webhooks"]
+    end
+
+    A1 & A2 & A3 & A4 --> B --> C1 & C2 & C3 & C4 -.-> F1 & F2 & F3
 ```
 
-**Por que sob demanda:**
-- **Dado sempre atual:** a resposta reflete o que a fonte tem no momento da chamada.
-- **Menos infraestrutura:** sem banco, sem orquestrador e sem rotina de carga para manter.
-- **Custo proporcional ao uso:** nada roda enquanto ninguém chama a API.
 
-**O que se perde:** histórico próprio e consultas rápidas sobre dado já coletado. O Kafka cobre parte disso
-(replay dos eventos), e um cache em Redis está planejado para as consultas mais frequentes.
+## Como rodar local
 
----
+uvicorn main:app --reload
+## 
 
-## 🔌 APIs
 
-### 1️⃣ Ingestion API ✅
-Busca os dados brutos de cada fonte externa (via coletores assíncronos), valida, normaliza e publica no Kafka.
+
+### 1️⃣ Ingestion API
+Recebe os dados brutos de cada fonte externa (via coletores assíncronos) e os publica no Kafka após validação
+e normalização.
 
 ```http
 POST /v1/ingest/macro-indicators
@@ -110,11 +110,11 @@ POST /v1/ingest/news-api
 ```
 
 - Validação de payload com **Pydantic**
-- Coleta concorrente com **`asyncio.gather` + `httpx`**
+- Autenticação via **API key interna** entre serviços
 - **Versionamento de rota** (`/v1/...`) para evolução do contrato
 
-### 2️⃣ Query / Analytics API (planejada)
-Responde consultas analíticas buscando e combinando os dados das fontes no momento da chamada.
+### 2️⃣ Query / Analytics API
+Serve os dados buscados sob demanda nas fontes, já validados e normalizados.
 
 ```http
 GET /v1/banks/{bank_code}/performance?from=2026-01-01&to=2026-09-01
@@ -122,13 +122,13 @@ GET /v1/banks/compare?codes=ITUB4,BBDC4,BBAS3&metric=roe
 GET /v1/macro-indicators/selic?period=daily
 ```
 
-- Filtros combináveis (período, métrica, instituição)
-- Cache em **Redis** para não repetir chamadas às fontes
+- Paginação e filtros combináveis (período, métrica, instituição)
+- Cache em **Redis** para consultas frequentes
 - Status codes corretos: `404` banco inexistente, `422` filtro inválido
 
-### 3️⃣ Health Score API (planejada)
-Calcula na hora um índice próprio de saúde financeira por instituição, combinando rentabilidade, risco de
-inadimplência, exposição macroeconômica e sentimento de notícias.
+### 3️⃣ Health Score API
+Endpoint de síntese que calcula um índice próprio de saúde financeira por instituição, combinando
+rentabilidade, risco de inadimplência, exposição macroeconômica e sentimento de notícias.
 
 ```jsonc
 // GET /v1/banks/ITUB4/health-score
@@ -145,8 +145,8 @@ inadimplência, exposição macroeconômica e sentimento de notícias.
 }
 ```
 
-### 4️⃣ Alerts API (planejada)
-Gerencia inscrições de webhook para notificação quando uma condição de negócio é atingida.
+### 4️⃣ Alerts API
+Gerencia inscrições de webhook para notificação assíncrona quando uma condição de negócio é atingida.
 
 ```jsonc
 // POST /v1/subscriptions
@@ -163,14 +163,15 @@ Gerencia inscrições de webhook para notificação quando uma condição de neg
 
 ---
 
-## 📨 Mensageria — Kafka
+## 🏗️ Infraestrutura de dados
 
-Cada fonte publica em um tópico próprio. O Kafka é o **registro de eventos** do projeto: guarda o resultado de
-cada coleta e permite **replay** sem nova chamada às APIs externas.
+O Kafka é **infraestrutura de suporte às APIs**, não o produto final entregue. Não há banco de dados: os dados
+são buscados nas fontes sempre que uma rota é acionada.
 
-- Producer com `acks="all"` e **idempotência** habilitada
-- **Particionamento por chave** (`bank_code`, `ticker`, `term`): eventos da mesma entidade ficam em ordem
-- Com `KAFKA_ENABLED=false`, o producer vira um *stub* que só loga os eventos — dá para desenvolver sem broker
+**📨 Mensageria — Kafka**
+
+Cada fonte publica em um tópico próprio. O Kafka desacopla a Ingestion API de quem consome os dados e permite
+**replay** dos eventos sem nova chamada às APIs externas.
 
 ---
 
@@ -180,7 +181,7 @@ cada coleta e permite **replay** sem nova chamada às APIs externas.
 |---|---|
 | APIs | **FastAPI** (Python) + **Pydantic** |
 | Mensageria | **Apache Kafka** (Redpanda no ambiente local) |
-| Cache (planejado) | **Redis** |
+| Cache | **Redis** |
 | Infraestrutura local | **Docker Compose** |
 | Documentação de API | **OpenAPI / Swagger** (gerado pelo FastAPI) |
 | HTTP assíncrono / Logs | **httpx + asyncio** / **loguru** |
@@ -219,7 +220,7 @@ Banking Sector Intelligence Warehouse/
 
 ### Pré-requisitos
 - Python **3.9+**
-- Docker + Docker Compose (opcional, só para o broker local)
+- Docker + Docker Compose (para o broker local)
 
 ### 1. Ambiente e dependências
 
@@ -246,6 +247,7 @@ KAFKA_CLIENT_ID=bsiw-ingestion-api
 ```
 
 > 💡 Com `KAFKA_ENABLED=false` a API roda sem broker: o producer vira um *stub* que apenas loga os eventos.
+> Ideal para desenvolver os coletores antes de subir a infraestrutura.
 
 ### 3. Subir o broker (opcional)
 
@@ -271,9 +273,7 @@ cd src && uvicorn main:app --reload
 | Swagger UI | <http://127.0.0.1:8000/docs> |
 | ReDoc | <http://127.0.0.1:8000/redoc> |
 
-### 5. Acionar a coleta
-
-Cada chamada busca o dado na fonte naquele momento. O corpo vai sempre em **JSON** (`POST`).
+### 5. Testar a ingestão
 
 ```bash
 curl -X POST http://127.0.0.1:8000/v1/ingest/macro-indicators -H "Content-Type: application/json" -d "{\"meses\": 12}"
@@ -287,27 +287,23 @@ curl -X POST http://127.0.0.1:8000/v1/ingest/stock-prices -H "Content-Type: appl
 curl -X POST http://127.0.0.1:8000/v1/ingest/bank-financials -H "Content-Type: application/json" -d "{\"identifiers\": [\"ITUB4\"], \"start\": \"2024-01\", \"end\": \"2024-12\", \"escopo\": \"prudencial\"}"
 ```
 
-```bash
-curl -X POST http://127.0.0.1:8000/v1/ingest/news-api -H "Content-Type: application/json" -d "{\"termos\": [\"Itaú\"]}"
-```
-
 ---
 
 ## 📡 Endpoints implementados
 
-| Método | Rota | Fonte | Tópico Kafka | Resposta | Status |
-|---|---|---|---|---|---|
-| `POST` | `/v1/ingest/macro-indicators` | BCB SGS | `raw.macro_indicators` | dados + status | ✅ |
-| `POST` | `/v1/ingest/bank-financials` | BCB IF.data | `raw.bank_financials` | só status | ✅ |
-| `POST` | `/v1/ingest/stock-prices` | Brapi.dev | `raw.stock_prices` | só status | ✅ |
-| `POST` | `/v1/ingest/news-api` | NewsAPI | `raw.news` | só status | ✅ |
+| Método | Rota | Fonte | Tópico Kafka | Status |
+|---|---|---|---|---|
+| `POST` | `/v1/ingest/macro-indicators` | BCB SGS | `raw.macro_indicators` | ✅ |
+| `POST` | `/v1/ingest/bank-financials` | BCB IF.data | `raw.bank_financials` | ✅ |
+| `POST` | `/v1/ingest/stock-prices` | Brapi.dev | `raw.stock_prices` | ✅ |
+| `POST` | `/v1/ingest/news-api` | NewsAPI | `raw.news` | ✅ |
 
 ---
 
 ## 🗺️ Roadmap
 
 - [x] **Fase 1 — Fundação:** Ingestion API + tópicos Kafka + coletores das 4 fontes
-- [ ] **Fase 2 — Consumo:** Query/Analytics API sob demanda, com filtros e cache em Redis
+- [ ] **Fase 2 — Consumo:** Query/Analytics API com paginação, filtros e cache
 - [ ] **Fase 3 — Diferencial:** Health Score API com lógica de agregação própria
 - [ ] **Fase 4 — Assíncrono:** Alerts API com webhooks e retry
 - [ ] **Fase 5 — Polimento:** Testes automatizados, OpenAPI completo, dashboard de observabilidade
@@ -319,10 +315,10 @@ curl -X POST http://127.0.0.1:8000/v1/ingest/news-api -H "Content-Type: applicat
 Demonstrar competência simultânea em:
 
 **Engenharia de dados** — ingestão concorrente (`asyncio.gather` + `httpx`), mensageria com particionamento por
-chave e idempotência, e tratamento de fontes externas instáveis ou incompletas.
+chave e idempotência, e coleta sob demanda de fontes externas.
 
-**Design de APIs REST** — contratos tipados, validação, versionamento, códigos de status corretos, webhooks com
-retry e documentação OpenAPI automática.
+**Design de APIs REST** — contratos tipados, validação, versionamento, paginação, códigos de status corretos,
+autenticação entre serviços, webhooks com retry e documentação OpenAPI automática.
 
 ---
 
