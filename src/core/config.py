@@ -28,7 +28,7 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5433
     POSTGRES_DB: str = "bsiw"
     POSTGRES_USER: str = "bsiw"
-    POSTGRES_PASSWORD: str = "bsiw"
+    POSTGRES_PASSWORD: str | None = None   # sem padrão no código: vem só do .env
 
     model_config = SettingsConfigDict(
         env_file=ROOT_DIR / ".env",
