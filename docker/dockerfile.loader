@@ -1,0 +1,14 @@
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+ARG LOADER                      # macro | stock | news | bank_financials
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY src_analytics_api/loaders/__init__.py         ./loaders/__init__.py
+COPY src_analytics_api/loaders/${LOADER}_loader.py ./loaders/${LOADER}_loader.py
+
+ENV LOADER=${LOADER}
+CMD python -m loaders.${LOADER}_loader

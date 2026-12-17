@@ -1,0 +1,13 @@
+
+```text
+.env
+.env.*
+.venv
+.git
+**/__pycache__
+**/logs
+docs
+docker
+*.docx
+*.ipynb
+```

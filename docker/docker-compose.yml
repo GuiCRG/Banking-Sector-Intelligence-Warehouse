@@ -50,23 +50,28 @@ services:
       redpanda:
         condition: service_healthy
 
-  warehouse:
-    image: postgres:16
-    container_name: bsiw-warehouse
-    environment:
-      POSTGRES_USER: bsiw
-      POSTGRES_PASSWORD: bsiw
-      POSTGRES_DB: bsiw
-    ports:
-      - "5433:5432"   # 5433 no host p/ nao conflitar com outro Postgres local
-    volumes:
-      - warehouse-data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U bsiw -d bsiw"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
+  redis:
+      image: redis:7.4-alpine
+      container_name: bsiw-redis
+      command: ["redis-server", "--appendonly", "yes"]   # persistência em disco (AOF)
+      ports:
+        - "6379:6379"                                     # usado pelo FastAPI e pelos loaders
+      volumes:
+        - redis-data:/data
+
+  redis-insight:
+      image: redis/redisinsight:latest                    # fixe uma versão do Docker Hub
+      container_name: bsiw-redis-insight
+      ports:
+        - "5540:5540"                                     # interface web
+      depends_on:
+        - redis
+
+
+
+
 
 volumes:
   redpanda-data:
   warehouse-data:
+  redis-data:

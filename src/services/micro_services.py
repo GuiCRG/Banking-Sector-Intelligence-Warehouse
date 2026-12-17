@@ -33,13 +33,17 @@ async def execute_ifdata_ingestion(
             continue
 
         publicados = 0
+        registros_normalizados = []
         for registro in resultado["records"]:
-            payload = normalize_ifdata_record(bank_code=bank_code, **registro)
-   
+            registros_normalizados.append(normalize_ifdata_record(bank_code=bank_code, **registro))
             publicados += 1
 
-        await kafka_producer.send("raw.bank_financials", payload)
-
+        evento = {
+            "source": "bcb_ifdata",
+            "bank_code": bank_code,
+            "records": registros_normalizados,
+        }
+        await kafka_producer.send("raw.bank_financials", evento)
 
         resultados_por_banco.append(
             BankFinancialResult(

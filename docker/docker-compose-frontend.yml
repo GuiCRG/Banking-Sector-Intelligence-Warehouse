@@ -1,0 +1,20 @@
+name: bsiw-frontend
+
+services:
+  frontend:
+    build:
+      context: ..                        # raiz do projeto
+      dockerfile: docker/dockerfile.frontend
+    image: bsiw/frontend:latest
+    container_name: bsiw-frontend
+    environment:                         # nome do container da Analytics API na rede bsiw_default
+      ANALYTICS_URL: http://bsiw-analytics:8001
+    ports:
+      - "127.0.0.1:5173:5173"            # so nesta maquina; troque por "5173:5173" para abrir na rede
+    restart: unless-stopped
+    networks: [bsiw]
+
+networks:
+  bsiw:
+    name: bsiw_default                   # rede do compose da infra (projeto "bsiw")
+    external: true

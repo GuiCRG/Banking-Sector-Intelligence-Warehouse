@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BSIW · Entenda qualquer banco</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="topo">
+    <strong class="logo">BSIW</strong>
+    <span class="estado" id="estado">conectando…</span>
+  </header>
+
+  <main class="tela">
+
+    <!-- esquerda: a pergunta -->
+    <section class="pergunta">
+      <p class="rotulo">Dados oficiais do setor bancário brasileiro</p>
+      <h1>Entenda qualquer banco <span>direto da fonte.</span></h1>
+      <p class="texto">Digite um banco. Buscamos o balanço no Banco Central, a ação na bolsa (B3) e as notícias na imprensa, e mostramos ao lado com a origem de cada número.</p>
+
+      <form class="busca" id="busca" autocomplete="off">
+        <input id="campo" placeholder="Digite um banco: Itaú, Bradesco, BTG…" aria-label="Nome do banco">
+        <button type="submit" aria-label="Consultar">→</button>
+        <ul class="sugestoes" id="sugestoes" hidden></ul>
+      </form>
+
+      <p class="rotulo fraco">Ou escolha um</p>
+      <div class="atalhos" id="atalhos"></div>
+    </section>
+
+    <!-- direita: a resposta -->
+    <section class="resposta" id="resposta">
+      <div class="cabecalho">
+        <div>
+          <p class="rotulo" id="codigo">&nbsp;</p>
+          <h2 id="nome">Escolha um banco</h2>
+          <p class="texto" id="situacao">&nbsp;</p>
+        </div>
+        <button class="botao" id="denovo" hidden>Buscar de novo</button>
+      </div>
+
+      <div class="cartoes">
+        <article class="cartao" id="cBalanco">
+          <div class="corpo"></div>
+          <footer><h3>Balanço do banco</h3><p>Fonte: Banco Central (IF.data)</p></footer>
+        </article>
+        <article class="cartao verde" id="cAcao">
+          <div class="corpo"></div>
+          <footer><h3>Ação na bolsa</h3><p>Fonte: B3, via Brapi</p></footer>
+        </article>
+        <article class="cartao" id="cNoticias">
+          <div class="corpo"></div>
+          <footer><h3>Notícias</h3><p>Fonte: imprensa, via NewsAPI</p></footer>
+        </article>
+      </div>
+
+      <div class="economia">
+        <p class="rotulo">Economia do país <small>· Banco Central</small></p>
+        <div class="indicadores" id="indicadores"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

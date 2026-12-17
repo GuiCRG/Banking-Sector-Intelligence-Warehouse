@@ -1,12 +1,15 @@
 from typing import Optional
 
 from pydantic import BaseModel, Field
+from datetime import datetime
+
+
 
 
 class IngestBankFinancialsRequest(BaseModel):
-    identifiers: list[str] = Field(..., description="bank_code, cnpj_8 ou nome livre da instituicao")
-    start: str = Field(..., description="Competencia inicial, formato YYYY-MM")
-    end: str = Field(..., description="Competencia final, formato YYYY-MM")
+    identifiers: list[str] = Field(['ITUB4'], description="bank_code, cnpj_8 ou nome livre da instituicao")
+    start: str = Field(f'{2024}{(datetime.now().month)-6:02d}', description="Competencia inicial, formato YYYY-MM")
+    end: str = Field(f'{2024}{(datetime.now().month):02d}', description="Competencia final, formato YYYY-MM")
     escopo: str = Field("prudencial", description="individual | prudencial | financeiro")
 
 

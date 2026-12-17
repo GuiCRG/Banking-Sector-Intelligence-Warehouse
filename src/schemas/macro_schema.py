@@ -26,4 +26,4 @@ class IngestMacroResponse(BaseModel):
     status: str
     total_coletado: int
     total_erros: int
-    resultados: dict[str, SeriesResult]
+    # resultados: dict[str, SeriesResult] --- remoção para evitar um http gigantesco no retorno, que pode ser pesado demais para o FastAPI lidar. Mantemos apenas o status e os totais.

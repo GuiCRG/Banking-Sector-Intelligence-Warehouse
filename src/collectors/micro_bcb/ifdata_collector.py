@@ -40,8 +40,7 @@ CONTAS_PADRAO = ["Lucro Liquido", "Ativo Total", "Indice de Basileia"]
 
 _SEMAPHORE = asyncio.Semaphore(4)
 
-# Competencia a partir da qual o IF.data esta instavel (ver README /
-# discussao no chat). Falha aqui e esperada, nao derruba a coleta.
+# Competencia a partir da qual o IF.data esta instavel (ver README). Falha aqui e esperada, nao derruba a coleta.
 COMPETENCIA_INSTAVEL_DESDE = "2025-01"
 
 

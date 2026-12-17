@@ -1,0 +1,50 @@
+name: bsiw-loaders
+
+x-loader: &loader
+  environment:
+    KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    REDIS_URL: redis://redis:6379
+  restart: unless-stopped
+  networks: [bsiw]
+
+services:
+  loader-macro:
+    <<: *loader
+    image: bsiw/loader-macro:latest
+    container_name: bsiw-loader-macro
+    build:
+      context: ..
+      dockerfile: docker/dockerfile.loader
+      args: { LOADER: macro }
+
+  loader-stock:
+    <<: *loader
+    image: bsiw/loader-stock:latest
+    container_name: bsiw-loader-stock
+    build:
+      context: ..
+      dockerfile: docker/dockerfile.loader
+      args: { LOADER: stock }
+
+  loader-news:
+    <<: *loader
+    image: bsiw/loader-news:latest
+    container_name: bsiw-loader-news
+    build:
+      context: ..
+      dockerfile: docker/dockerfile.loader
+      args: { LOADER: news }
+
+  loader-bank:
+    <<: *loader
+    image: bsiw/loader-bank:latest
+    container_name: bsiw-loader-bank
+    build:
+      context: ..
+      dockerfile: docker/dockerfile.loader
+      args: { LOADER: bank_financials }   # o nome do arquivo é bank_financials_loader.py
+
+networks:
+  bsiw:
+    name: bsiw_default
+    external: true

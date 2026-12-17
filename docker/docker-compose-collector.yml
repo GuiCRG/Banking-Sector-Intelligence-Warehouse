@@ -1,0 +1,21 @@
+name: bsiw-collectors
+
+services:
+  hub:
+    build:
+      context: ..                        # raiz do projeto
+      dockerfile: docker/dockerfile.hub
+    container_name: bsiw-hub-collector
+    env_file: ../.env                    # URL_IPCA_ACUM_12, URL_SELIC_LAST12, BRAPI_TOKEN, NEWS_KEY
+    environment:                         # sobrescreve os "localhost" do .env
+      KAFKA_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: redpanda:9092
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    networks: [bsiw]
+ 
+networks:
+  bsiw:
+    name: bsiw_default                   # rede do compose atual (projeto "bsiw")
+    external: true

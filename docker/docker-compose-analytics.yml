@@ -1,0 +1,21 @@
+name: bsiw-analytics
+
+services:
+  analytics:
+    build:
+      context: ..                        # raiz do projeto
+      dockerfile: docker/dockerfile.analytics
+    image: bsiw/analytics:latest
+    container_name: bsiw-analytics
+    environment:                         # nomes de servico/container na rede bsiw_default
+      REDIS_URL: redis://redis:6379/0
+      HUB_URL: http://bsiw-hub-collector:8000
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
+    networks: [bsiw]
+
+networks:
+  bsiw:
+    name: bsiw_default                   # rede do compose da infra (projeto "bsiw")
+    external: true

@@ -1,0 +1,16 @@
+FROM python:3.13-slim
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /app
+
+# A tela e HTML/CSS/JS puros e o server.py so usa a biblioteca padrao: nao ha pip install.
+COPY BSIW-Frontend/index.html BSIW-Frontend/styles.css BSIW-Frontend/app.js BSIW-Frontend/server.py ./
+
+# A lista de bancos sobe junto com a imagem (mesmo seed usado pelo hub e pela Analytics API).
+# Mudou o seed -> rebuild desta imagem.
+COPY src/data/seeds/dim_bank_seed.csv ./dim_bank_seed.csv
+
+EXPOSE 5173
+# --host 0.0.0.0: dentro do container precisa escutar em todas as interfaces.
+# A URL da Analytics API vem do compose (ANALYTICS_URL), pelo nome do container na rede bsiw_default.
+CMD ["sh", "-c", "exec python server.py --host 0.0.0.0 --port 5173 --api \"$ANALYTICS_URL\" --seed /app/dim_bank_seed.csv"]

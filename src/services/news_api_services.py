@@ -2,9 +2,8 @@
 from loguru import logger
 
 from core.kafka_producer import kafka_producer 
-from collectors.news_api.collector import fetch_news_for_terms
+from collectors.news_api.collector import fetch_news_for_terms, expandir_termos
 from schemas.news_schema import IngestNewsResponse, NewsTermResult, IngestNewsRequest
-
 
 
 
@@ -41,16 +40,22 @@ async def execute_news_ingestion(req: IngestNewsRequest) -> IngestNewsResponse:
     )
 
     resultados = []
-    for termo in req.termos:
-        payload = respostas.get(termo)
-        if payload is None:
-            resultados.append(NewsTermResult(termo=termo, status="failed"))
-            continue
 
-        artigos = [a for a in payload.get("articles", []) if a.get("title") != "[Removed]"]
-        total = payload.get("totalResults", 0)
-        publicados = 0
-        erro = None
+    for termo in req.termos:
+        artigos, vistas, total = [], set(), 0
+        for variante in expandir_termos([termo]):          # ["itau", "itaú"]
+            payload = respostas.get(variante)
+            if not payload:
+                continue
+            total += payload.get("totalResults", 0)
+            for a in payload.get("articles", []):
+                if a.get("title") == "[Removed]" or a.get("url") in vistas:
+                    continue
+                vistas.add(a.get("url"))
+                artigos.append(a)
+
+        publicados = 0        
+        erro = None  
 
         if artigos:
             # Um único evento por termo, com todos os artigos dentro.

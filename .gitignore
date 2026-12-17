@@ -85,3 +85,4 @@ tmp/
 *.log
 
 src/logs/
+src/src/logs/

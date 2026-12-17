@@ -5,6 +5,9 @@ from typing import Any
 from dotenv import find_dotenv, load_dotenv
 from loguru import logger
 from newsapi import NewsApiClient
+import unicodedata
+
+
 
 load_dotenv(find_dotenv())
 
@@ -63,6 +66,137 @@ def _validar_e_preparar_parametros(params: dict) -> dict:
     return p
 
 
+
+## Variacoes para encontrar noticias de bancos com acento ou sem acento, ou com palavras diferentes (ex: caixa economica <-> caixa econômica)
+## pois a api so retorna resultados se o termo for exatamente igual ao que esta na noticia, e nao faz busca aproximada.
+
+VARIACOES_ESPECIAIS: dict[str, list[str]] = {
+    "itau": ["itau", "itaú"],
+    "itaú": ["itaú", "itau"],
+    "itaubank": ["itaubank", "itáubank"],
+    "itáubank": ["itáubank", "itaubank"],
+    "caixa": ["caixa", "caixa econômica", "caixa economica"],
+    "caixa economica": ["caixa economica", "caixa econômica"],
+    "caixa econômica": ["caixa econômica", "caixa economica"],
+    "amazonia": ["amazonia", "amazônia"],
+    "amazônia": ["amazônia", "amazonia"],
+    "para": ["para", "pará"],
+    "pará": ["pará", "para"],
+    "banpara": ["banpara", "banpará"],
+    "banpará": ["banpará", "banpara"],
+    "brasilia": ["brasilia", "brasília"],
+    "brasília": ["brasília", "brasilia"],
+    "topazio": ["topazio", "topázio"],
+    "topázio": ["topázio", "topazio"],
+    "cedula": ["cedula", "cédula"],
+    "cédula": ["cédula", "cedula"],
+    "classico": ["classico", "clássico"],
+    "clássico": ["clássico", "classico"],
+    "triangulo": ["triangulo", "triângulo"],
+    "triângulo": ["triângulo", "triangulo"],
+    "agricole": ["agricole", "crédit agricole", "credit agricole"],
+    "crédit agricole": ["crédit agricole", "agricole", "credit agricole"],
+    "credit agricole": ["credit agricole", "crédit agricole", "agricole"],
+    "societe generale": ["societe generale", "société générale"],
+    "société générale": ["société générale", "societe generale"],
+    "polocred": ["polocred", "pólocred"],
+    "pólocred": ["pólocred", "polocred"],
+    "efi": ["efi", "efí"],
+    "efí": ["efí", "efi"],
+    "bradesco cartoes": ["bradesco cartoes", "bradesco cartões"],
+    "bradesco cartões": ["bradesco cartões", "bradesco cartoes"],
+    "bradesco saude": ["bradesco saude", "bradesco saúde"],
+    "bradesco saúde": ["bradesco saúde", "bradesco saude"],
+    "bb consorcios": ["bb consorcios", "bb consórcios"],
+    "bb consórcios": ["bb consórcios", "bb consorcios"],
+    "espirito santo": ["espirito santo", "espírito santo"],
+    "espírito santo": ["espírito santo", "espirito santo"],
+    "banco do estado do espirito santo": [
+        "banco do estado do espirito santo",
+        "banco do estado do espírito santo",
+    ],
+    "banco do estado do espírito santo": [
+        "banco do estado do espírito santo",
+        "banco do estado do espirito santo",
+    ],
+    "banco do estado do para": [
+        "banco do estado do para",
+        "banco do estado do pará",
+    ],
+    "banco do estado do pará": [
+        "banco do estado do pará",
+        "banco do estado do para",
+    ],
+    "banco da amazonia": [
+        "banco da amazonia",
+        "banco da amazônia",
+    ],
+    "banco da amazônia": [
+        "banco da amazônia",
+        "banco da amazonia",
+    ],
+    "banco de brasilia": [
+        "banco de brasilia",
+        "banco de brasília",
+    ],
+    "banco de brasília": [
+        "banco de brasília",
+        "banco de brasilia",
+    ],
+    "banco nacional de desenvolvimento economico e social": [
+        "banco nacional de desenvolvimento economico e social",
+        "banco nacional de desenvolvimento econômico e social",
+    ],
+    "banco nacional de desenvolvimento econômico e social": [
+        "banco nacional de desenvolvimento econômico e social",
+        "banco nacional de desenvolvimento economico e social",
+    ],
+}
+
+
+def remover_acentos(texto: str) -> str:
+  return "".join(
+      c
+      for c in unicodedata.normalize("NFD", texto)
+      if unicodedata.category(c) != "Mn"
+  )
+
+
+def expandir_termos(termos: list[str]) -> list[str]:
+  expandidos: list[str] = []
+  vistos: set[str] = set()
+
+  for termo in termos:
+    limpo = " ".join(termo.strip().split())
+    if not limpo:
+      continue
+
+    chave = remover_acentos(limpo).casefold()
+    candidatos = [limpo]
+
+    # Adiciona versão sem acento caso o termo original tenha acento
+    sem_acento = remover_acentos(limpo)
+    if sem_acento.casefold() != limpo.casefold():
+      candidatos.append(sem_acento)
+
+    # Adiciona variações conhecidas (ex: itau <-> itaú)
+    candidatos.extend(VARIACOES_ESPECIAIS.get(chave, []))
+    candidatos.extend(VARIACOES_ESPECIAIS.get(limpo.casefold(), []))
+
+    for item in candidatos:
+      item_norm = " ".join(item.split())
+      item_key = item_norm.casefold()
+      if item_key not in vistos:
+        vistos.add(item_key)
+        expandidos.append(item_norm)
+
+  return expandidos
+
+
+
+
+
+
 # ============================================================================
 # NÚCLEO ASSÍNCRONO DE BUSCA
 # ============================================================================
@@ -91,6 +225,10 @@ async def fetch_news_for_terms(termos: list[str], **kwargs) -> dict[str, dict]:
         raise ValueError("A variável de ambiente NEWS_KEY não foi configurada.")
 
     client = NewsApiClient(api_key=NEWS_KEY)
+
+    expandidos = expandir_termos(termos)
+    logger.info("Expandido de {} para {} termos: {}", len(termos), len(expandidos), expandidos)
+    termos = expandidos 
 
     logger.info("Iniciando coleta de notícias para {} termos via NewsAPI", len(termos))
 
@@ -148,6 +286,9 @@ async def fetch_news_for_terms(termos: list[str], **kwargs) -> dict[str, dict]:
         logger.warning("NewsAPI não retornou dados de sucesso para o termo '{}'", faltante)
 
     return resultados
+
+
+
 
 
 # ============================================================================
