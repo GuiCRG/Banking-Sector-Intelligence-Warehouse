@@ -1,2 +1,0 @@
-[2026-09-21 21:58:39] | ERROR    | services.micro_services:execute_ifdata_ingestion:33 - Falha ao coletar string do IF.data (range estavel): bank_code 'string' nao esta no seed
-[2026-09-21 21:59:07] | WARNING  | collectors.micro_bcb.ifdata_collector:fetch_one_bank:118 - IF.data instavel (>= 2025-01) para cnpj_8=60872504: Formato de data invalido: 'string'. -- marcando como pendente.

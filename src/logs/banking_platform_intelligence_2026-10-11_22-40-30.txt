@@ -1,4 +1,0 @@
-[2026-10-11 22:40:53] | INFO     | collectors.brapi_api.stock_collector:fetch_stock_prices:64 - Iniciando coleta de cotacoes para 1 tickers via brapi.dev
-[2026-10-11 22:40:53] | INFO     | collectors.brapi_api.stock_collector:fetch_stock_prices:68 - Dividido em 1 lotes de ate 10 tickers cada
-[2026-10-11 22:40:54] | DEBUG    | collectors.brapi_api.stock_collector:_fetch_lote:36 - 1 tickers no lote: ITUB4
-[2026-10-11 22:40:54] | INFO     | core.kafka_producer:send:30 - [kafka:stub] topic=raw.stock_prices payload={'source': 'brapi', 'ticker': 'ITUB4', 'price': 50.47, 'currency': 'BRL', 'market_time': '2026-10-09T21:31:30.000Z'}

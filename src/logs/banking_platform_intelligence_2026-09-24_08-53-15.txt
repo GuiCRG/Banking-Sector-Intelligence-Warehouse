@@ -1,1 +1,0 @@
-[2026-09-24 08:53:18] | ERROR    | collectors.micro_bcb.endpoint:ingest_bank_financials:28 - Seed de bancos ausente: Seed nao encontrado em C:\Users\Guilherme\OneDrive\2.Studies\Projetos\Banking Sector Intelligence Warehouse\data\seeds\dim_bank_seed.csv. Rode o script de descoberta de bancos e revise o CSV antes de coletar.

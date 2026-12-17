@@ -1,9 +1,0 @@
-[2026-09-12 22:52:00] | INFO     | __main__:fetch_bcb_series:22 - ------------------------------------------------------------------------------------------------------------------------
-[2026-09-12 22:52:00] | INFO     | __main__:fetch_bcb_series:23 -                                                             
-[2026-09-12 22:52:00] | INFO     | __main__:fetch_bcb_series:25 - Conection to BCB API - Collecting Selic [SERIE 12] in last 12 months: https://api.bcb.gov.br/dados/serie/bcdata.sgs.12/dados/ultimos/12?formato=json
-[2026-09-12 22:52:01] | DEBUG    | __main__:fetch_bcb_series:33 - Serie 12 colected with sucess. Itens: 12
-[2026-09-12 22:52:01] | DEBUG    | __main__:fetch_bcb_series:34 - [{'data': '25/08/2026', 'valor': '0.051660'}, {'data': '26/08/2026', 'valor': '0.051660'}, {'data': '27/08/2026', 'valor': '0.051660'}, {'data': '28/08/2026', 'valor': '0.051660'}, {'data': '31/08/2026', 'valor': '0.051660'}, {'data': '01/09/2026', 'valor': '0.051660'}, {'data': '02/09/2026', 'valor': '0.051660'}, {'data': '03/09/2026', 'valor': '0.051660'}, {'data': '04/09/2026', 'valor': '0.051660'}, {'data': '08/09/2026', 'valor': '0.051660'}, {'data': '09/09/2026', 'valor': '0.051660'}, {'data': '10/09/2026', 'valor': '0.051660'}]
-[2026-09-12 22:52:01] | INFO     | __main__:fetch_bcb_series:22 - ------------------------------------------------------------------------------------------------------------------------
-[2026-09-12 22:52:01] | INFO     | __main__:fetch_bcb_series:23 -                                                             
-[2026-09-12 22:52:01] | INFO     | __main__:fetch_bcb_series:25 - Conection to BCB API - Collecting IPCA_ACUMULADOS_12_MESES [SERIE 135220] in last 12 months: https://api.bcb.gov.br/dados/serie/bcdata.sgs.135220/dados/ultimos/12?formato=json
-[2026-09-12 22:52:31] | ERROR    | __main__:fetch_bcb_series:49 - Source BCB - IPCA_ACUMULADOS_12_MESES (SERIE 135220) inavailable ou Timeout: 

@@ -1,1 +1,0 @@
-[2026-10-11 22:20:41] | INFO     | core.kafka_producer:send:30 - [kafka:stub] topic=raw.stock_prices payload={'source': 'brapi', 'ticker': 'ITUB4', 'price': None, 'currency': None, 'market_time': None}

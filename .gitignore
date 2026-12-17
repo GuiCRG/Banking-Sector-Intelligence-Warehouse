@@ -83,3 +83,5 @@ npm-debug.log*
 outputs/
 tmp/
 *.log
+
+src/logs/
