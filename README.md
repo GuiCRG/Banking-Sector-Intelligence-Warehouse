@@ -754,17 +754,13 @@ docker compose -f docker/docker-compose-loaders.yml logs --tail 30 loader-bank
 
 ---
 
-## 🎯 Objetivo de portfólio
+📝 Licença
+Licença MIT
 
+Direitos autorais (c) 2026 Guilherme-Carvalho-Rodrigues-Gomes
 
-**Engenharia de dados** — ingestão concorrente (`asyncio.gather` + `httpx`), mensageria com particionamento por
-chave e producer idempotente, e coleta sob demanda de fontes externas.
+Fica concedida permissão, gratuitamente, a qualquer pessoa que obtenha uma cópia. deste software e arquivos de documentação associados (o "Software"), para lidar com no Software sem restrições, incluindo, sem limitação, os direitos usar, copiar, modificar, mesclar, publicar, distribuir, sublicenciar e/ou vender cópias do Software e permitir que as pessoas a quem o Software é fornecido para tal, sujeito às seguintes condições:
 
-**Design de APIs REST** — contratos tipados e validação com Pydantic, rotas de ingestão versionadas (`/v1`),
-códigos de status corretos (200, 202, 404, 422, 502, 503) e documentação OpenAPI automática.
+O aviso de direitos autorais acima e este aviso de permissão devem ser incluídos em todos os documentos. cópias ou partes substanciais do Software.
 
----
-
-<p align="center">
-  <sub>📄 Documento de arquitetura completo: <code>banking_sector_intelligence.docx</code></sub>
-</p>
+O SOFTWARE É FORNECIDO "NO ESTADO EM QUE SE ENCONTRA", SEM GARANTIA DE QUALQUER TIPO, EXPRESSA OU IMPLÍCITA. IMPLÍCITAS, INCLUINDO, MAS NÃO SE LIMITANDO ÀS GARANTIAS DE COMERCIABILIDADE, ADEQUAÇÃO A UM FIM ESPECÍFICO E NÃO VIOLAÇÃO. EM NENHUM CASO O Os autores ou detentores dos direitos autorais não serão responsabilizados por quaisquer reclamações, danos ou outros prejuízos. RESPONSABILIDADE, SEJA EM AÇÃO CONTRATUAL, EXTRACONTRATUAL OU DE OUTRA NATUREZA, DECORRENTE DE, DECORRENTE OU EM CONEXÃO COM O SOFTWARE OU O USO OU OUTRAS NEGOCIAÇÕES NO SOFTWARE.
