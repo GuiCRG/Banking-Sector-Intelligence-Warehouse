@@ -31,7 +31,7 @@ POST /v1/ingest/...  ->  services/  ->  collectors/  ->  API externa
 | `POST /v1/ingest/stock-prices` | brapi.dev | `raw.stock_prices` |
 | `POST /v1/ingest/news-api` | NewsAPI | `raw.news` |
 
-Com `KAFKA_ENABLED=false` (padrão) os eventos só vão para o log; nada é publicado.
+Com `KAFKA_ENABLED=false` no .env (padrão) os eventos só vão para o log; nada é publicado.
 
 ## Subir com Docker
 

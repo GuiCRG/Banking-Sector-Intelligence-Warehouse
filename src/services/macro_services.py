@@ -32,7 +32,7 @@ SERIES = [
         # --- 4. Atividade EconÃ´mica e ConfianÃ§a ---
         {"nome_serie": "ibc_br_indice_atividade_economica", "codigo_serie": 24363},
         {"nome_serie": "emprego_formal_saldo_caged", "codigo_serie": 20541},
-        {"nome_serie": "comprometimento_renda_familias_divida", "codigo_serie": 19882},
+        {"nome_serie": "comprometimento_renda_familias_divida", "codigo_serie": 29034},
 
         # --- 5. Expectativas de Mercado (Focus) ---
         {"nome_serie": "expectativa_ipca_12m_focus", "codigo_serie": 29043},
@@ -42,15 +42,15 @@ SERIES = [
         {"nome_serie": "taxa_inadimplencia_carteira_total_sistema_financeiro", "codigo_serie": 21082},
         {"nome_serie": "taxa_inadimplencia_carteira_pj", "codigo_serie": 21083},
         {"nome_serie": "taxa_inadimplencia_carteira_pf", "codigo_serie": 21084},
-        {"nome_serie": "taxa_inadimplencia_pf_credito_livre", "codigo_serie": 21085},
+        {"nome_serie": "taxa_inadimplencia_pf_credito_livre", "codigo_serie": 21112},
         {"nome_serie": "taxa_inadimplencia_pj_credito_livre", "codigo_serie": 21086},
-        {"nome_serie": "taxa_inadimplencia_credito_direcionado", "codigo_serie": 21101},
+        {"nome_serie": "taxa_inadimplencia_credito_direcionado", "codigo_serie": 21132},
 
         # --- 7. Margem, CrÃ©dito e ProvisÃµes (DRE BancÃ¡ria) ---
-        {"nome_serie": "saldo_total_operacoes_credito_sistema_financeiro", "codigo_serie": 20631},
-        {"nome_serie": "margem_financeira_bruta_concessoes_spread_bancario", "codigo_serie": 20714},
-        {"nome_serie": "taxa_media_juros_operacoes_credito_livre", "codigo_serie": 20716},
-        {"nome_serie": "pdd_provisao_devedores_duvidosos_carteira_total", "codigo_serie": 21088}
+        {"nome_serie": "saldo_total_operacoes_credito_sistema_financeiro", "codigo_serie": 20539},
+        {"nome_serie": "margem_financeira_bruta_concessoes_spread_bancario", "codigo_serie": 20783},
+        {"nome_serie": "taxa_media_juros_operacoes_credito_livre", "codigo_serie": 20717},
+        {"nome_serie": "pdd_provisao_devedores_duvidosos_carteira_total", "codigo_serie": 13645}
     ]
 
 

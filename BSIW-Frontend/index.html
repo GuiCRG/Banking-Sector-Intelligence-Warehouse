@@ -58,12 +58,20 @@
       </div>
 
       <div class="economia">
-        <p class="rotulo">Economia do país <small>· Banco Central</small></p>
+        <p class="rotulo">Economia do país <small>· Banco Central</small> <button class="link" id="verTodos">ver todos os indicadores →</button></p>
         <div class="indicadores" id="indicadores"></div>
       </div>
     </section>
 
   </main>
+
+  <!-- painel lateral: todos os indicadores da economia -->
+  <div class="fundo" id="fundo"></div>
+  <aside class="lateral" id="lateral" aria-hidden="true">
+    <header><h3>Economia do país</h3><button id="fechar" aria-label="Fechar">×</button></header>
+    <p class="texto">Indicadores oficiais do Banco Central. Valem para todos os bancos: mostram o ambiente em que eles operam.</p>
+    <div id="todos"></div>
+  </aside>
 
   <script src="app.js"></script>
 </body>

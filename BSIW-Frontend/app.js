@@ -164,7 +164,50 @@ const INDICADORES = [
   ["margem_financeira_bruta_concessoes_spread_bancario", "Spread bancário", v => numero(v) + " p.p."],
   ["taxa_media_juros_operacoes_credito_livre", "Juro médio dos empréstimos", v => numero(v) + "%"],
 ];
+// todos os indicadores, por assunto: [serie, nome, unidade]
+const TODOS = {
+  "Juros": [["meta_taxa_selic_copom_diaria", "Selic (meta, ao ano)", "%"], ["taxa_selic_anualizada_base_252", "Selic efetiva (ao ano)", "%"], ["taxa_selic_acumulada_mes", "Selic no mês", "%"],
+    ["taxa_selic_efetiva_diaria", "Selic efetiva (ao dia)", "%"], ["taxa_cdi_diario", "CDI (ao dia)", "%"], ["taxa_tr_diaria", "TR", "%"], ["taxa_tlp_mensal", "TLP (ao ano)", "%"]],
+  "Inflação": [["ipca_variacao_mensal", "Inflação do mês (IPCA)", "%"], ["ipca_acumulado_12_meses", "Inflação em 12 meses (IPCA)", "%"]],
+  "Câmbio": [["taxa_cambio_dolar_ptax_venda_diario", "Dólar (venda)", "R$"], ["taxa_cambio_dolar_ptax_compra_diario", "Dólar (compra)", "R$"],
+    ["taxa_cambio_euro_venda_diario", "Euro (venda)", "R$"], ["taxa_cambio_euro_compra_diario", "Euro (compra)", "R$"]],
+  "Atividade e emprego": [["ibc_br_indice_atividade_economica", "Atividade econômica (IBC-Br)", "índice"], ["emprego_formal_saldo_caged", "Empregos com carteira (saldo do mês)", "vagas"],
+    ["comprometimento_renda_familias_divida", "Renda das famílias usada com dívidas", "%"]],
+  "O que o mercado espera": [["expectativa_ipca_12m_focus", "Inflação esperada em 12 meses", "%"], ["expectativa_selic_fim_ano_focus", "Selic esperada no fim do ano", "%"]],
+  "Inadimplência": [["taxa_inadimplencia_carteira_total_sistema_financeiro", "Total", "%"], ["taxa_inadimplencia_carteira_pf", "Pessoas", "%"], ["taxa_inadimplencia_carteira_pj", "Empresas", "%"],
+    ["taxa_inadimplencia_pf_credito_livre", "Pessoas (crédito livre)", "%"], ["taxa_inadimplencia_pj_credito_livre", "Empresas (crédito livre)", "%"], ["taxa_inadimplencia_credito_direcionado", "Crédito direcionado", "%"]],
+  "Crédito e bancos": [["saldo_total_operacoes_credito_sistema_financeiro", "Crédito total no país", "R$ mi"], ["margem_financeira_bruta_concessoes_spread_bancario", "Spread bancário", "p.p."],
+    ["taxa_media_juros_operacoes_credito_livre", "Juro médio dos empréstimos", "%"], ["pdd_provisao_devedores_duvidosos_carteira_total", "Reserva para calotes (PDD)", "%"]],
+};
+function comUnidade(v, unidade) {
+  if (unidade === "R$") return "R$ " + numero(v);
+  if (unidade === "R$ mi") return "R$ " + grande(v * 1e6);
+  if (unidade === "vagas") return (v >= 0 ? "+" : "") + numero(v, 0);
+  if (unidade === "índice") return numero(v, 1);
+  return numero(v, Math.abs(v) < .1 ? 4 : 2) + (unidade === "%" ? "%" : " " + unidade);
+}
+let economia = {};    // ultimas series recebidas (valem para todos os bancos)
+function mostrarTodos() {
+  const ultimo = serie => (economia[serie]?.items || []).slice().sort((a, b) => data(a.data) - data(b.data)).pop();
+  $("#todos").innerHTML = Object.keys(economia).length
+    ? Object.entries(TODOS).map(([assunto, lista]) => `<h4>${assunto}</h4>` + lista.map(([serie, nome, unidade]) => {
+        const p = ultimo(serie);
+        return `<div class="item"><span>${nome}<small>${p ? "dado de " + dia(data(p.data)) : "ainda sem dado"}</small></span><b>${p ? comUnidade(p.valor, unidade) : "—"}</b></div>`;
+      }).join("")).join("")
+    : `<p class="vazio">Consulte um banco para carregar os indicadores.</p>`;
+}
+function abrirLateral(abrir) {
+  if (abrir) mostrarTodos();
+  document.body.classList.toggle("aberto", abrir);
+  $("#lateral").setAttribute("aria-hidden", String(!abrir));
+}
+$("#verTodos").addEventListener("click", () => abrirLateral(true));
+$("#fechar").addEventListener("click", () => abrirLateral(false));
+$("#fundo").addEventListener("click", () => abrirLateral(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape") abrirLateral(false); });
+
 function mostrarEconomia(series) {
+  if (series && Object.keys(series).length) economia = series;
   if (!series || !Object.keys(series).length) { if (!$("#indicadores").children.length) $("#indicadores").innerHTML = INDICADORES.map(i => `<div><b>—</b><span>${i[1]}</span></div>`).join(""); return; }
   $("#indicadores").innerHTML = INDICADORES.map(([serie, rotulo, formato]) => {
     const pontos = (series[serie]?.items || []).slice().sort((a, b) => data(a.data) - data(b.data)), ultimo = pontos.pop();

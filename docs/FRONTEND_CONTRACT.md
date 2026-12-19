@@ -1,6 +1,6 @@
 # Contrato de Frontend — Busca de Banco + Coleta ao Vivo
 
-> **Versão do contrato:** `v1` · **Status:** proposta (rascunho para implementação)
+> **Versão do contrato:** `v1` · **Status:** implementado
 > **Base URL:** `http://127.0.0.1:8000` · **Prefixo:** `/v1`
 
 Este documento define o acordo entre o **frontend** e a **API FastAPI** para a jornada principal:
@@ -601,45 +601,3 @@ export function watchCollection(eventsUrl: string, onEvent: (e: CollectionEvent)
 | erro do `EventSource` | após 3 reconexões falhas → cai para polling no `snapshot_url` |
 
 ---
-
-## 10. O que já existe no backend × o que falta construir
-
-O backend atual expõe **apenas rotas de ingestão síncronas** (`POST /v1/ingest/*`) que coletam, publicam no
-Kafka e devolvem só um resumo. Elas são a base, mas não atendem este contrato sozinhas.
-
-| Peça do contrato | Situação hoje | O que precisa |
-|---|---|---|
-| `GET /v1/banks/search` | não existe; o seed existe (`src/data/seeds/dim_bank_seed.csv`) | router novo lendo o seed, normalização sem acento, agrupar por `cnpj_8` |
-| `POST /v1/collections` | não existe | registro de jobs em memória (dict ou Redis), `asyncio.create_task` rodando os 4 services |
-| SSE `/events` | não existe | fila de eventos por job (`asyncio.Queue` + lista para replay) e `StreamingResponse` |
-| Progresso por série (macro) | `execute_macro_ingestion` usa `asyncio.gather` → só sabe o fim de tudo | trocar por `asyncio.as_completed` (ou callback) para emitir um evento por série |
-| Progresso IF.data | `fetch_one_bank` já separa faixa estável/instável | emitir um evento ao fim de cada faixa |
-| Progresso Brapi / News | services já iteram por ticker / termo | emitir um evento por iteração |
-| `/results` | os schemas de resposta foram enxugados (`StockPriceResult` sem preço, `IngestMacroResponse` sem `resultados`) | guardar o payload completo no job e servir aqui, mantendo `/v1/ingest/*` enxutas |
-| Termos de notícia | `IngestNewsRequest.termos` vem do cliente | derivar do seed: `nome_ifdata` simplificado + `primary_ticker` |
-| CORS | não configurado em `main.py` | `CORSMiddleware` liberando a origem do frontend (ex.: `http://localhost:5173`) |
-
-### Pontos encontrados no código que afetam este fluxo
-
-Itens observados durante a leitura — **não foram alterados**:
-
-1. **Seed com CNPJ errado para o Banco do Brasil** — `BBAS3` e `BBAS3F` apontam para `10690848`
-   (*Banco da China Brasil S.A.*). A busca por "banco do brasil" traria balanços de outra instituição.
-2. **`services/micro_services.py`** — o `await kafka_producer.send(...)` está **fora** do `for registro`,
-   então só o último registro de cada banco é publicado, embora `events_published` conte todos.
-3. **`route_macro.py`** — o `meses` do request é lido mas não repassado a `execute_macro_ingestion`
-   (sempre coleta 12 meses); `options.macro_months` deste contrato depende disso.
-4. **`DEFAULT_SERIES_MAP` duplicado** em `route_macro.py` e `services/macro_services.py` (este último com
-   encoding quebrado nos comentários). O `total_steps` de `macro` deve vir de uma única fonte.
-5. **`IngestBankFinancialsRequest`** calcula o padrão com `datetime.now().month - 6`, que dá mês `00` ou
-   negativo de janeiro a junho.
-
----
-
-## 11. Versionamento deste contrato
-
-- Campos **novos** em respostas/eventos podem ser adicionados sem aviso → o frontend deve **ignorar campos
-  desconhecidos**.
-- Tipos de evento **novos** podem surgir → o frontend deve ignorar `event` que não conhece.
-- Remover/renomear campo, mudar tipo ou semântica → nova versão de rota (`/v2/...`), com `/v1` mantida por
-  pelo menos uma fase do roadmap.
