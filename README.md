@@ -14,8 +14,8 @@
 </p>
 
 <p align="center">
-  <img alt="status" src="https://img.shields.io/badge/status-em%20desenvolvimento-yellow?style=flat-square">
-  <img alt="dados" src="https://img.shields.io/badge/dados-100%25%20p%C3%BAblicos%20e%20reais-success?style=flat-square">
+  <img alt="Status" src="https://img.shields.io/badge/Status-%20concluído-green?style=flat-square">
+  <img alt="dados" src="https://img.shields.io/badge/Dados-100%25%20p%C3%BAblicos%20e%20reais-success?style=flat-square">
 </p>
 
 ---
